@@ -1,4 +1,4 @@
-// Shared behaviour for every project page (load with <script src="../project.js" defer>).
+﻿// Shared behaviour for every project page (load with <script src="../project.js" defer>).
 (() => {
   // every project, in the USB stick's order — the end of each page shows them all (keep in sync with FILES in ../../index.html)
   const PROJECTS = [
@@ -11,7 +11,6 @@
     { dir: 'ate',                  file: 'ati.mp4',                  img: 'ate',        title: 'Άτη',                      tag: 'short film' },
     { dir: 'elysium',              file: 'elysium.mp4',              img: 'elysium',    title: 'Elysium',                  tag: 'spatial installation' },
     { dir: '38780-118',            file: '38780-118.jpg',            img: '38780-118',  title: '38780-118',                tag: 'installation · Tsepelovo' },
-    { dir: 'drt',                  file: 'drt_argo.png',             img: 'drt',        title: 'DRT — Argo',               tag: 'graphic design · formula student' },
   ];
   const here = location.pathname.split('/').filter(Boolean).pop();
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
