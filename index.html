@@ -190,7 +190,7 @@
   .path { display:flex; align-items:center; gap:8px; padding:8px 12px; border-bottom:1px solid rgba(75,29,63,.12); font-size:11px; color:#6c5360; }
   .path button { border:1px solid rgba(75,29,63,.2); background:#fff; border-radius:6px; padding:3px 9px; cursor:pointer; font-size:12px; color:#2a1f24; }
   .path button:disabled { opacity:.35; cursor:default; }
-  .files { flex:1; overflow:auto; padding:16px; display:grid; grid-template-columns:repeat(auto-fill, minmax(104px, 1fr)); gap:14px 10px; align-content:start; }
+  .files { flex:1; overflow:auto; padding:16px; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px 10px; align-content:start; }
   .file { background:none; border:0; border-radius:8px; padding:8px 6px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:7px; font-size:10.5px; line-height:1.25; text-align:center; word-break:break-all; color:#2a1f24; }
   .file:hover, .file:focus-visible { background:rgba(212,68,124,.12); outline:none; }
   .file .ic { width:72px; height:72px; display:flex; align-items:center; justify-content:center; }
@@ -198,7 +198,7 @@
   .file svg { width:70px; height:58px; }
   /* big screens: bigger icons, four to a row (a fifth simply starts the next row) */
   @media (min-width:1100px) and (min-height:640px) {
-    .files { grid-template-columns:repeat(4, minmax(0, 1fr)); gap:26px 14px; padding:26px 24px; }
+    .files { grid-template-columns:repeat(3, minmax(0, 1fr)); gap:26px 14px; padding:26px 24px; }
     .file { gap:11px; font-size:12px; padding:12px 8px; min-width:0; }
     .file .ic { width:100%; max-width:168px; height:auto; aspect-ratio:1; }
     .file img { max-width:100%; max-height:100%; border-width:4px; }
@@ -350,7 +350,7 @@ const FILES = [
   { img: 'open-house', name: 'open_house.jpg', title: 'Open House', tag: 'poster', href: 'work/open-house/' },
   { img: 'olfabooth', name: 'olfabooth.pptx', title: 'OLFABOOTH', tag: 'concept · L’Oréal Brandstorm', href: 'work/olfabooth/' },
   { img: '38780-118', name: '38780-118.jpg', title: '38780-118', tag: 'installation · Tsepelovo', href: 'work/38780-118/' },
-  { img: 'drt', name: 'drt_argo.png', title: 'DRT — Argo', tag: 'graphic design · formula student', href: 'work/drt/' },
+  { img: 'drt', name: 'drt_argo.png', title: 'DRT — Argo', tag: 'graphic design · formula student', href: 'work/drt/', hidden: true },
 ];
 // Who made each object — shown small at the bottom when the object is picked up (the bag: when clicked).
 // An entry with `todo: true` stays hidden until it's filled in.
@@ -964,7 +964,7 @@ function toggleTheme() {
 
 let deskPath = null;           // null = root, otherwise folder name
 const FOLDER_SVG = '<svg viewBox="0 0 70 58" aria-hidden="true"><path d="M2 10a6 6 0 0 1 6-6h18l6 7h30a6 6 0 0 1 6 6v33a6 6 0 0 1-6 6H8a6 6 0 0 1-6-6z" fill="#f6a9c9"/><path d="M2 20h66v30a6 6 0 0 1-6 6H8a6 6 0 0 1-6-6z" fill="#f9c3d9"/></svg>';
-const allFiles = () => FILES.flatMap(f => f.folder ? f.items : [f]);
+const allFiles = () => FILES.flatMap(f => f.folder ? f.items : [f]).filter(f => !f.hidden);
 function desktopHTML() {
   return `<div class="win main" role="region" aria-label="USB drive VOULA_E — projects">
     <div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ttl">VOULA_E (E:)</span><button data-a="eject" title="Eject" aria-label="Eject — close">⏏</button></div>
@@ -975,7 +975,7 @@ function desktopHTML() {
   <div class="win preview" role="dialog" aria-label="Project preview"><div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ttl pv-name"></span><button data-a="pclose" title="Close" aria-label="Close"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div><div class="pv"></div></div>`;
 }
 function renderFiles(el) {
-  const list = deskPath ? FILES.find(f => f.folder === deskPath).items : FILES;
+  const list = (deskPath ? FILES.find(f => f.folder === deskPath).items : FILES).filter(f => !f.hidden);
   el.querySelector('.where').textContent = 'E:\\' + (deskPath ? deskPath + '\\' : '');
   el.querySelector('[data-a=back]').disabled = !deskPath;
   el.querySelector('.count').textContent = `${list.length} items`;
@@ -1625,7 +1625,7 @@ let lastTrigger = null;
   const $ = id => document.getElementById(id);
   $('tv-role').textContent = PROFILE.role; $('tv-bio').textContent = PROFILE.bio;
   // work: every project from the USB stick
-  $('tv-work').innerHTML = FILES.map(f => f.folder
+  $('tv-work').innerHTML = FILES.filter(f => !f.hidden).map(f => f.folder
     ? `<li>${esc(f.folder)}<ul>${f.items.map(p => `<li><button class="link" data-open="${esc(p.img)}">${esc(p.title)}</button> <span class="meta">— ${esc(p.tag)}</span></li>`).join('')}</ul></li>`
     : `<li><button class="link" data-open="${esc(f.img)}">${esc(f.title)}</button> <span class="meta">— ${esc(f.tag)}</span></li>`).join('');
   if ($('tv-note')) $('tv-note').innerHTML =NOTE.lines.filter(Boolean).map(l => `<li>${l.replace(/^\d\.\s*/, '')}</li>`).join('');
